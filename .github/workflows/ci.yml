@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # Pin the runner rather than tracking macos-latest, which moves. Its Xcode carries
+    # the Swift 6 toolchain that Package.swift asks for.
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show toolchain
+        run: swift --version
+
+      - name: Build
+        run: swift build --build-tests
+
+      - name: Test
+        run: swift test
+
+  # The tests run against fakes, so they prove nothing about the packaged binary. This
+  # job runs the real packaging script, which carries its own guards for failures that
+  # are invisible until install time.
+  package:
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # A runner holds no signing certificate, so the packaging script signs ad hoc. The
+      # bundle it makes here is a BUILD CHECK, not something to hand anyone. What it does
+      # prove is that the script still works end to end and that every guard inside it
+      # still passes.
+      - name: Build, sign and pack
+        run: ./scripts/pack.sh
+
+      - name: Bundle holds what the manifest describes
+        run: |
+          unzip -l dist/firefox-inspect-mcp.mcpb
+          for entry in manifest.json icon.png server/firefox-inspect-mcp; do
+            unzip -l dist/firefox-inspect-mcp.mcpb | grep -q "$entry" \
+              || { echo "::error::$entry missing from the bundle"; exit 1; }
+          done
+
+      # Apple silicon only, deliberately. A stray --arch would show up here.
+      - name: Binary is arm64
+        run: |
+          archs=$(lipo -archs extension/server/firefox-inspect-mcp)
+          echo "architectures: $archs"
+          [ "$archs" = "arm64" ] \
+            || { echo "::error::expected arm64 only, got: $archs"; exit 1; }
+
+      # Claude Desktop reads the manifest's version and the server reports its own. Two
+      # files, one version: a mismatch is silent everywhere but here.
+      - name: Version agrees across manifest and Server.swift
+        run: |
+          manifest=$(plutil -extract version raw -o - extension/manifest.json)
+          source=$(grep -o 'version = "[^"]*"' Sources/FirefoxInspectCore/Server.swift | head -1 | cut -d'"' -f2)
+          echo "manifest=$manifest source=$source"
+          [ "$manifest" = "$source" ] \
+            || { echo "::error::version mismatch — these two must agree"; exit 1; }
+
+      - name: Upload bundle for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox-inspect-mcp-mcpb-adhoc-signed
+          path: dist/firefox-inspect-mcp.mcpb
+          retention-days: 14
