@@ -24,7 +24,8 @@ struct Format {
             ? [Notice.clipped(field: "URL", width: ToolCatalog.largestURLWidth, tool: "\(ToolCatalog.networkName) (argument index)")]
             : []
         return ToolStandard.withNotices(
-            notice + urlNotice, "Loaded \(Self.clip(page.url, to: ToolCatalog.largestURLWidth))\nTitle: \(title)")
+            notice + urlNotice + [ToolCatalog.untrustedContentNotice],
+            "Loaded \(Self.clip(page.url, to: ToolCatalog.largestURLWidth))\nTitle: \(title)")
     }
 
     func elements(

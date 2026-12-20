@@ -38,35 +38,35 @@
   "tools": [
     {
       "name": "firefox_status",
-      "description": "Checks whether Firefox is installed where this server expects it and whether the browser it controls is running. Starts nothing."
+      "description": "Reports whether Firefox is installed and whether the browser this server controls is running."
     },
     {
       "name": "firefox_open_url",
-      "description": "Loads one http or https page in the throwaway Firefox this server controls, starting it first if needed. Refuses addresses of this Mac and of private networks unless the person asked for a local page. Discards the console and network history of the previous page."
+      "description": "Loads an http or https page in the throwaway Firefox this server controls, replacing the loaded page and its history."
     },
     {
       "name": "firefox_get_page_elements",
-      "description": "Reads the HTML of the first element matching a CSS selector, as the browser holds it after scripts have run, plus the match count, in windows."
+      "description": "Reads the HTML of the first element matching a CSS selector in the loaded page, as the browser holds it after scripts have run."
     },
     {
       "name": "firefox_list_console_messages",
-      "description": "Reads console output and uncaught JavaScript errors of the loaded page, oldest first, one page at a time, or one message whole with index."
+      "description": "Lists the console messages and uncaught JavaScript errors of the loaded page."
     },
     {
       "name": "firefox_list_network_requests",
-      "description": "Lists the requests the loaded page made in the order they started: number, id, method, status, type, size, duration and URL; headers on request; one page at a time, or one request whole with index."
+      "description": "Lists the requests the loaded page made."
     },
     {
       "name": "firefox_get_network_response_body",
-      "description": "Reads the body of one request of the loaded page, in windows. Binary bodies come back as base64."
+      "description": "Reads the response body of one request the loaded page made."
     },
     {
       "name": "firefox_list_page_storage",
-      "description": "Reads cookies (HttpOnly included), localStorage and sessionStorage of the throwaway browser, one page at a time, or one entry whole with index."
+      "description": "Lists the cookies, localStorage and sessionStorage of the throwaway browser."
     },
     {
       "name": "firefox_screenshot_page",
-      "description": "Returns one image of the loaded page's viewport, scaled down to fit the image limits."
+      "description": "Captures an image of the loaded page's viewport."
     }
   ],
   "user_config": {

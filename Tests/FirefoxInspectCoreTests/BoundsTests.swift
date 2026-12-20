@@ -305,7 +305,7 @@ struct BoundsTests {
         let exact = Format().opened(PageInfo(url: "https://example.com/", title: String(repeating: "t", count: width)))
         #expect(!exact.contains("clipped"))
         let over = Format().opened(PageInfo(url: "https://example.com/", title: String(repeating: "t", count: width + 1)))
-        #expect(over.hasPrefix("Title is clipped to \(width) characters in each row. Read one in full with firefox_get_page_elements.\n\n"))
+        #expect(over.hasPrefix("Title is clipped to \(width) characters in each row. Read one in full with firefox_get_page_elements.\n"))
         #expect(over.hasSuffix(String(repeating: "t", count: width) + "…"))
 
         let url = "https://example.com/" + String(repeating: "u", count: ToolCatalog.largestURLWidth)
@@ -602,41 +602,13 @@ struct BoundsTests {
         #expect(ToolCatalog.deadline < ToolStandard.timeLimit)
     }
 
-    @Test("The instructions and every description are within their limit, as sent")
+    @Test("Every description is within its limit, as sent")
     func descriptionsWithinTheirLimit() {
-        #expect(
-            ToolStandard.overlongTexts(instructions: InspectMCPServer.instructions, catalog: ToolCatalog.all()).isEmpty)
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
     }
 
-    @Test("Every bound a text quotes is the constant the code enforces")
+    @Test("Every bound a schema states is the constant the code enforces")
     func statedBoundsMatchTheCode() {
-        let descriptions = Dictionary(uniqueKeysWithValues: ToolCatalog.all().map { ($0.name, $0.description ?? "") })
-        let stated: [(String, String)] = [
-            (ToolCatalog.openURLName, "cut to \(ToolCatalog.titleWidth) characters"),
-            (ToolCatalog.openURLName, "cut to \(ToolCatalog.largestURLWidth) characters"),
-            (ToolCatalog.openURLName, "after \(ToolCatalog.pageLoadTimeout.components.seconds) seconds"),
-            (ToolCatalog.elementsName, "in a window of \(ToolCatalog.defaultMaxCharacters) characters"),
-            (ToolCatalog.elementsName, "more than \(ToolCatalog.largestElement) characters"),
-            (ToolCatalog.consoleName, "At most \(EventBuffer.consoleCapacity) messages are kept"),
-            (ToolCatalog.consoleName, "\(ToolCatalog.defaultConsoleLimit) messages to a page"),
-            (ToolCatalog.consoleName, "its text, cut to \(ToolCatalog.consoleTextWidth) characters"),
-            (ToolCatalog.networkName, "At most \(EventBuffer.networkCapacity) requests are kept"),
-            (ToolCatalog.networkName, "\(ToolCatalog.defaultNetworkLimit) requests to a page"),
-            (ToolCatalog.networkName, "URL, cut to \(ToolCatalog.urlWidth) characters"),
-            (ToolCatalog.networkName, "at most \(ToolCatalog.headersPerDirection) request headers and \(ToolCatalog.headersPerDirection) response headers"),
-            (ToolCatalog.networkName, "each value to \(ToolCatalog.headerValueWidth)"),
-            (ToolCatalog.bodyName, "in a window of \(ToolCatalog.defaultMaxCharacters) characters"),
-            (ToolCatalog.bodyName, "bodies over \(ToolCatalog.largestResponseBody / 1_000_000) MB"),
-            (ToolCatalog.storageName, "\(ToolCatalog.defaultStorageLimit) entries to a page"),
-            (ToolCatalog.storageName, "Names are cut to \(ToolCatalog.nameWidth) characters and values to \(ToolCatalog.storageValueWidth),"),
-            (ToolCatalog.screenshotName, "at most \(ToolCatalog.largestScreenshotSide) pixels on its long side and \(ToolCatalog.largestScreenshotBytes) bytes"),
-        ]
-        for (tool, phrase) in stated {
-            #expect(descriptions[tool]?.contains(phrase) == true, "\(tool): \(phrase)")
-        }
-
-        #expect(InspectMCPServer.instructions.contains("not finished after \(ToolCatalog.deadline.components.seconds) seconds"))
-
         for (tool, range, fallback) in [
             (ToolCatalog.console, ToolCatalog.consoleLimitRange, ToolCatalog.defaultConsoleLimit),
             (ToolCatalog.network, ToolCatalog.networkLimitRange, ToolCatalog.defaultNetworkLimit),

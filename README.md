@@ -31,7 +31,7 @@ This server runs outside the macOS App Sandbox. The reason was measured: Firefox
 
 - Page scripts run in that Firefox, which has no tool to run caller-supplied JavaScript: the inspection scripts are fixed and take their input as arguments, never as code.
 - `firefox_open_url` refuses addresses of this Mac and of private networks: loopback, private, link-local, cloud-metadata, `.local`, `.localhost` and `.internal` names and bare host names, in every spelling the browser accepts (decimal, hexadecimal and octal numbers, short forms, IPv6 and IPv4-mapped IPv6, percent-encoding, full-width digits), after the name has been resolved. Every request the page makes afterwards, redirects included, is held back through WebDriver BiDi `network.addIntercept` until its address has passed the same check, and is cancelled when it does not; the network list says so. A Firefox that cannot hold requests back is not used.
-- `person_asked_for_local_page=true` switches that check off for one page, and the tool's description tells the model to set it only when the person asked for a local page. A person who does not want that can switch `firefox_open_url` to ask each time in Claude.
+- `person_asked_for_local_page=true` switches that check off for one page, and the address refusal tells the model to set it only when the person asked for a local page. A person who does not want that can switch `firefox_open_url` to ask each time in Claude.
 - A page is named by its title and host. Addresses are logged as host only, never with a path, a query or credentials.
 
 ## Log
