@@ -54,7 +54,7 @@ struct InspectToolsTests {
     func openedPage() async {
         let reply = await call(ToolCatalog.openURLName, ["url": "https://example.com/a"])
         #expect(!reply.isError)
-        #expect(reply.text == "Loaded https://example.com/a\nTitle: Fixture page")
+        #expect(reply.text == "\(ToolCatalog.untrustedContentNotice)\n\nLoaded https://example.com/a\nTitle: Fixture page")
         #expect(reply.objects == [TouchedObject(name: "Fixture page", identifier: "example.com")])
     }
 
@@ -163,6 +163,12 @@ struct InspectToolsTests {
         let ordinary = await call(ToolCatalog.openURLName, ["url": "https://example.com/"], on: inspector)
         #expect(!ordinary.isError)
         #expect(inspector.openedAllowingLocal == [true, false])
+    }
+
+    @Test("Loading a page says that everything read from it is untrusted data")
+    func openedPageIsMarkedUntrusted() async {
+        let reply = await call(ToolCatalog.openURLName, ["url": "https://example.com/a"])
+        #expect(reply.text.hasPrefix(ToolCatalog.untrustedContentNotice))
     }
 
     @Test("firefox_get_page_elements defaults to the whole document")
