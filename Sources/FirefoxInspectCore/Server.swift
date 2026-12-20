@@ -2,7 +2,7 @@ import Foundation
 
 public enum InspectMCPServer {
     public static let name = "firefox-inspect-mcp"
-    public static let version = "2.0.0"
+    public static let version = "2.0.1"
 
     public static func run(inspector: any BrowserInspector, addressGuard: AddressGuard = AddressGuard()) async {
         Diagnostics.started(version: version)
