@@ -48,7 +48,7 @@ Every call is logged to `~/Library/Logs/codes.eneko.mcp/firefox-inspect-mcp-<dat
 
 ### Build and install
 
-Releases on GitHub carry the source only, so you build the package yourself. With Xcode or its command line tools installed, run `./scripts/pack.sh` from the repository folder. It builds the release binary for Apple silicon, takes the extension's icon from the Firefox installed on your Mac (it is never committed; where Firefox is missing, as on CI, a neutral drawing stands in), signs the binary, checks the tools and writes `dist/firefox-inspect-mcp.mcpb`. Open that file with Claude Desktop: double-click it, or choose Settings › Extensions › Advanced settings › Install Extension.
+Releases on GitHub carry the source only, so you build the package yourself. With Xcode or its command line tools installed, run `./scripts/pack.sh` from the repository folder. It builds the release binary for Apple silicon, takes the extension's icon from the Firefox installed on your Mac (it is never committed; where Firefox is missing, a neutral drawing stands in), signs the binary, checks the tools and writes `dist/firefox-inspect-mcp.mcpb`. Open that file with Claude Desktop: double-click it, or choose Settings › Extensions › Advanced settings › Install Extension.
 
 Run the script outside any shell sandbox, or macOS hands the icon step a generic icon and the script stops. To sign with a certificate of your own, set `MCPB_SIGN_IDENTITY` to its name or its hash.
 
